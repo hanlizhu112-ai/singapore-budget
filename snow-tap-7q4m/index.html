@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Qs2vh7ZqvORr6Oau2mMgyiKu8oBfVd9XQGVaPcICnuc='; connect-src https://shskqhjnvwhotpsnqnqp.supabase.co; base-uri 'none'; form-action 'none'">
+<title>冬夜 · 互动测试</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7eef5;color:#18304a;font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:500px;margin:auto;background:#fcfdff;min-height:100vh;overflow:hidden}
+header{position:relative;background:linear-gradient(#0b2145,#335a8d 45%,#bdabba 77%);height:clamp(245px,40vh,378px);color:#fff}
+#sky,#flight{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#flight{position:fixed;z-index:5}
+.tag{position:absolute;left:7%;top:9%;font-size:12px;letter-spacing:3px;color:#eaf3ff}
+h1{position:absolute;top:15%;left:7%;font:italic 54px Georgia,serif;margin:0;letter-spacing:-2px}
+section{padding:0 7% 24px}
+.row{display:flex;align-items:center;justify-content:space-between}
+h2{font-size:20px;font-weight:650;margin:0 0 4px}
+p{margin:0;font-size:13px;color:#596d83}
+.intro{padding:22px 0}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#heart{border-radius:50%;border:1px solid #ffcbd2;background:#fff1f2;padding:17px;width:66px;height:66px;color:#ea405b;box-shadow:0 6px 14px #d1354d13}
+svg{display:block;width:100%;animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.13)}}
+#heart:active svg,#heart.lit svg{fill:currentColor}
+.check{border-top:1px solid #dfE6ef;min-height:50px;font-size:14px}
+strong{font-size:13px;font-weight:500;color:#64748b}
+.ok{color:#087861}.fail{color:#a73927}
+footer{margin-top:17px;gap:9px}footer p{font-size:12px}
+#retry{background:transparent;border:0;color:#315f95;white-space:nowrap;padding:8px 0 8px 8px;font-size:13px}
+#sample{width:18px;height:18px;vertical-align:middle;margin-right:5px}
+@media(prefers-reduced-motion:reduce){svg{animation:none}}
+</style>
+<main>
+<header><canvas id="sky"></canvas><div class="tag">冬夜 · 互动测试</div><h1>tap me</h1></header>
+<section>
+<div class="row intro"><div><h2>点一下右边的爱心</h2><p>看看气球能否升空，听听有没有音乐</p></div>
+<button id="heart" aria-label="放飞气球并播放音乐"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 28C13 25 2 18 2 10.5A7.6 7.6 0 0 1 16 6.8A7.6 7.6 0 0 1 30 10.5C30 18 19 25 16 28Z"/></svg></button></div>
+<noscript>当前浏览器未启用脚本，互动无法启动。</noscript>
+<div aria-live="polite">
+<div class="row check">网页加载<strong id="loaded">脚本未启动</strong></div>
+<div class="row check">测试图片 · Supabase<div><img hidden id="sample" alt=""><strong id="cloud">检查中…</strong></div></div>
+<div class="row check">气球动画<strong id="ball">等待点击</strong></div>
+<div class="row check">音乐播放<strong id="sound">等待点击</strong></div>
+</div>
+<footer class="row"><p>结果仅在本机显示，无需登录。<br>若听不到音乐，请检查媒体音量和静音设置。</p><button id="retry">重新检测</button></footer>
+</section></main><canvas id="flight" aria-hidden="true"></canvas>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+function show(id,msg,cls='ok'){const e=el(id);e.textContent=msg;e.className=cls}
+function setup(id){
+ const cv=el(id),w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,window.devicePixelRatio||1);
+ cv.width=w*d;cv.height=h*d;
+ const c=cv.getContext('2d');c.scale(d,d);return [c,w,h]
+}
+function paint(){
+ const [c,w,h]=setup('sky');c.scale(w/400,h/310);
+ let s=137;const rand=()=>((s=s*16807%2147483647)/2147483647);
+ function poly(color,...a){c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();c.fillStyle=color;c.fill()}
+ function dot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+ c.shadowBlur=28;c.shadowColor='#ffedc3';dot(315,73,23,'#fff3cf');c.shadowBlur=0;
+ for(let i=0;i<120;i++)dot(rand()*400,rand()*208,rand()*1.15,'#ffffffe0');
+ poly('#8399bc',0,140,55,161,97,129,155,170,221,118,274,159,352,120,400,160,400,310,0,310);
+ poly('#586f98',0,143,60,191,99,153,224,206,283,149,349,178,400,141,400,310,0,310);
+ function pine(x,y,z,color){for(let i=0;i<4;i++){const b=y-z*(.48-i*.16),r=z*(.12+i*.032);poly(color,x-r,b,x,b-z*.52,x+r,b)}}
+ for(let i=0;i<101;i++)pine(i*4,235+Math.sin(i*.1)*13,25+rand()*53,'#304975');
+ poly('#a6bed8',0,219,116,234,221,218,400,212,400,310,0,310);
+ poly('#674353',214,236,214,192,239,169,266,192,266,236);
+ poly('#392b40',266,236,266,192,308,192,308,236);
+ poly('#273048',239,169,282,169,315,197,265,197);
+ poly('#e5efff',204,195,236,164,282,164,315,192,267,192,239,171,210,197);
+ c.fillStyle='#ffcd78';c.shadowColor='#ff9c39';c.shadowBlur=14;for(let x of [225,234,279,288])c.fillRect(x,204,7,13);dot(239,189,4,'#ffdc97');c.shadowBlur=0;
+ for(let i=0;i<42;i++){let x=rand()*460-30;if(x<188||x>328)pine(x,258+rand()*32,55+rand()*121,'#152f51')}
+ c.fillStyle='#d9e7f8';c.beginPath();c.moveTo(0,245);c.bezierCurveTo(156,281,320,192,400,251);c.lineTo(400,310);c.lineTo(0,310);c.fill();
+ c.fillStyle='#fcfdff';c.beginPath();c.moveTo(0,258);c.bezierCurveTo(125,222,215,308,400,257);c.lineTo(400,310);c.lineTo(0,310);c.fill();
+ for(let i=0;i<125;i++)dot(rand()*400,100+rand()*160,rand()*1.7,'#ffffffb0')
+}
+paint();show("loaded","已打开");
+let frame=setup('flight');window.addEventListener('resize',()=>{paint();frame=setup('flight')});
+let gen=0;
+async function check(){
+ const endpoint='https://shskqhjnvwhotpsnqnqp.supabase.co/functions/v1/sample', n=++gen,img=el('sample');img.hidden=true;
+ if(!endpoint){show('cloud','本轮未接入','');return}
+ show('cloud','检查中…','');
+ let timed=false;const timer=setTimeout(()=>{timed=true;if(n===gen)show('cloud','连接超时，请重新检测','fail')},10000);
+ try{
+ const res=await fetch(endpoint,{headers:{apikey:'sb_publishable_GyfflXpLQZiC2dDwMTpbkg_f98EZPLc'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+ if(timed||n!==gen)return;
+ if(res.status===410){show('cloud','测试已结束','');return}
+ if(!res.ok||!(res.headers.get('content-type')||'').startsWith('image/svg+xml'))throw Error();
+ const data=await res.text();if(timed||n!==gen)return;
+ img.onload=()=>{if(n===gen){img.hidden=false;show('cloud','加载成功')}};
+ img.onerror=()=>show('cloud','图片加载失败','fail');
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data);
+ }catch(e){if(n===gen&&!timed)show('cloud','连接失败，请重新检测','fail')}finally{clearTimeout(timer)}
+}
+el('retry').onclick=check;check();
+let audio,until=0;
+async function ring(){
+ try{
+ if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state!=='running')await audio.resume();
+ if(audio.state!=='running')throw Error();
+ if(audio.currentTime<until)return;
+ const start=audio.currentTime+.02;until=start+3.5;
+ [392,392,440,392,523.25,493.88,392,392,440,392,587.33,523.25].forEach((f,i)=>{
+ const t=start+[0,.18,.3,.6,.9,1.2,1.8,1.98,2.1,2.4,2.7,3][i];
+ const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.145,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.62);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.64)
+ });show('sound','已启动，请听声音')
+ }catch(e){show('sound','播放受限，点爱心重试','fail')}
+}
+const hues=[351,40,165,201,267,319,12];let items=[],raf=0,flash;
+function launch(){
+ ring();clearTimeout(flash);el('heart').className='lit';flash=setTimeout(()=>el('heart').className='',440);
+ const t=performance.now(),r=Math.random;
+ for(let j=0;j<64;j++)items.push({paper:j>=26,x:r(),delay:t+r()*1200,life:3200+r()*1500,hue:hues[j%hues.length],k:14+r()*18,phase:r()*6});
+ items=items.slice(-160);if(!raf)raf=requestAnimationFrame(draw)
+}
+function draw(time){
+ const [c,w,h]=frame;c.clearRect(0,0,w,h);
+ items=items.filter(i=>time<i.delay+i.life);
+ for(const i of items){
+ const p=(time-i.delay)/i.life;if(p<0)continue;
+ const q=i.phase+p*9,x=i.x*w+18*Math.sin(q),y=i.paper?(h+50)*p-25:h+55-(h+235)*p;
+ const color=l=>'hsl('+i.hue+',87%,'+l+'%)';
+ c.save();c.translate(x,y);
+ if(i.paper){c.rotate(q*1.6);c.fillStyle=color(62);c.fillRect(-4,-2,9,5*Math.cos(q*2))}
+ else{
+ c.rotate(Math.sin(q)*.12);c.scale(i.k,i.k);
+ c.strokeStyle='rgba(81,101,125,.52)';c.lineWidth=.026;c.beginPath();c.moveTo(0,1.28);c.bezierCurveTo(Math.sin(q),2.3,-.67,2.7,.28*Math.sin(q),3.65);c.stroke();
+ c.fillStyle=color(43);c.beginPath();c.moveTo(0,1.1);c.lineTo(-.13,1.35);c.lineTo(.12,1.35);c.fill();
+ const gradient=c.createRadialGradient(-.37,-.61,.04,-.11,-.16,1.36);
+ gradient.addColorStop(0,color(92));gradient.addColorStop(.25,color(73));gradient.addColorStop(.67,color(55));gradient.addColorStop(.87,color(45));gradient.addColorStop(1,color(77));
+ c.globalAlpha=.92;c.fillStyle=gradient;c.beginPath();c.moveTo(0,1.2);c.bezierCurveTo(-.58,1.07,-1,.34,-1,-.23);c.bezierCurveTo(-1,-1.63,1,-1.63,1,-.23);c.bezierCurveTo(1,.34,.58,1.07,0,1.2);c.fill();
+ c.fillStyle='#ffffffad';c.beginPath();c.ellipse(-.48,-.67,.085,.2,.69,0,Math.PI*2);c.fill()
+ }c.restore()
+ }
+ if(items.length){if(el('ball').textContent!=='放飞中')show('ball','放飞中');raf=requestAnimationFrame(draw)}
+ else{raf=0;show('ball','播放完成')}
+}
+el('heart').onclick=launch;
+</script>
+</html>
